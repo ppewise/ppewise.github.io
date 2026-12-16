@@ -2069,7 +2069,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/(^|\.)github\.io
 let deferredInst=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInst=e;const b=$('#instb');if(b)b.hidden=false;
   let seen=0;try{seen=+localStorage.getItem('ppewise-instbar')||0;}catch(_){}if(seen>=2)return;
-  const bar=document.createElement('div');bar.className='instbar';bar.innerHTML='<span>Pasang PPEWISE agar bisa dibuka tanpa internet.</span><button class="btn" type="button">Pasang</button><button class="btn ghost" type="button" aria-label="Tutup">Nanti</button>';
+  const bar=document.createElement('div');bar.className='instbar';bar.innerHTML='<span>Pasang PPEWISE agar bisa dibuka tanpa internet.</span><button class="btn lime" type="button">Pasang</button><button class="btn ghost" type="button" aria-label="Tutup">Nanti</button>';
   document.body.appendChild(bar);const [ok,no]=bar.querySelectorAll('button');const close=()=>{bar.remove();try{localStorage.setItem('ppewise-instbar',seen+1);}catch(_){}};
   ok.addEventListener('click',async()=>{close();deferredInst.prompt();deferredInst=null;});no.addEventListener('click',close);});
 document.addEventListener('click',async e=>{if(e.target.id==='instb'&&deferredInst){deferredInst.prompt();deferredInst=null;e.target.hidden=true;}});
