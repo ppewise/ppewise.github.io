@@ -39,10 +39,9 @@ button,input,select{font:inherit;color:inherit}
 .grid-bg{background-color:var(--bg);background-image:radial-gradient(600px 300px at 85% 10%,rgba(255,61,139,.16),transparent 70%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* munculan lembut saat digulir: sekali saja, pendek, tanpa memantul */
-.rv{opacity:0;transform:translate3d(0,10px,0);transition:opacity .5s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1);transition-delay:var(--rvd,0ms);will-change:opacity,transform}
-.rv.rv-now{transition:none}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--rvd,0s)}
 .rv.rv-in{opacity:1;transform:none}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .totop{position:fixed;right:20px;bottom:24px;z-index:55;width:52px;height:52px;border-radius:50%;border:1px solid rgba(238,241,246,.18);background:rgba(22,41,74,.92);color:#EEF1F6;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.33,1,.68,1),background .2s,border-color .2s}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
@@ -1499,13 +1498,12 @@ const rows=()=>document.querySelectorAll('.chips,.jump,.filters').forEach(smooth
   /* 2) munculan saat digulir */
   if(RM||!('IntersectionObserver' in window)) return;
   const SEL='.sc,.kc,.hc,.ac,.md,.box2,.tool,.vt,.about,.chk,.dl>*,.newrow>*,.page>section,.page>.two>*';
-  let ly=scrollY,lt=performance.now(),vel=0;addEventListener('scroll',()=>{const n=performance.now(),dt=Math.max(16,n-lt);vel=Math.abs(scrollY-ly)/dt;ly=scrollY;lt=n;},{passive:true});
-  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){if(vel>1.6){en.target.classList.add('rv-now');}en.target.classList.add('rv-in');io.unobserve(en.target);setTimeout(()=>{en.target.classList.remove('rv','rv-in','rv-now');en.target.style.removeProperty('--rvd');en.target.style.removeProperty('will-change');},900);}});},{rootMargin:'0px 0px -6% 0px',threshold:.08});
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('rv-in');io.unobserve(en.target);setTimeout(()=>{en.target.classList.remove('rv','rv-in');en.target.style.removeProperty('--rvd');},1400);}});},{threshold:.12});
   const prep=root=>{ (root.querySelectorAll?root:document).querySelectorAll(SEL).forEach(el=>{
       if(el._rv) return; el._rv=1; if(el.closest('.view[hidden]')) {el._rv=0;return;}
-      const r=el.getBoundingClientRect(); if(r.top<innerHeight*.92||!r.height) return;   // yang sudah terlihat tidak dianimasikan
+      if(!el.getBoundingClientRect().height) {el._rv=0;return;}
       const sib=el.parentElement?[...el.parentElement.children].filter(x=>x.matches(SEL)):[];
-      const row=Math.max(0,sib.indexOf(el))%3; el.style.setProperty('--rvd',(row*40)+'ms');
+      const row=Math.max(0,sib.indexOf(el))%4; el.style.setProperty('--rvd',(.06+row*.08).toFixed(2)+'s');
       el.classList.add('rv'); io.observe(el); }); };
   const run=()=>requestAnimationFrame(()=>prep(document));
   new MutationObserver(run).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
