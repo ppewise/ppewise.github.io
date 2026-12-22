@@ -1,5 +1,5 @@
 /* PPEWISE service worker: isi aplikasi tetap bisa dibuka tanpa internet */
-const V='ppewise-2.0-6c26ed1736';
+const V='ppewise-2.0-0f1e7486c7';
 const PRE=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "img/acidglove.webp", "img/apron.webp", "img/boots.webp", "img/chemglove.webp", "img/coldsuit.webp", "img/coverall.webp", "img/cutglove.webp", "img/earmuff.webp", "img/earplug.webp", "img/faceshield.webp", "img/fullface.webp", "img/gasdetector.webp", "img/glasses.webp", "img/goggles.webp", "img/gown.webp", "img/halfmask.webp", "img/harness.webp", "img/harness2.webp", "img/heatsuit.webp", "img/helmet.webp", "img/leather.webp", "img/n95.webp", "img/nitrile.webp", "img/papr.webp", "img/pfd.webp", "img/rubberboots.webp", "img/scba.webp", "img/surgmask.webp", "img/vest.webp", "img/welder.webp", "img/weldhelmet.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('ppewise-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
