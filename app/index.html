@@ -56,6 +56,58 @@ button,.btn,.chip,.tg,.back,.more,.jump button,.jump .cp,.dpick button,.qa butto
 </style>
 </head>
 <body>
+<style>
+html.intro-on{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:300;background:#0C1B33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;transition:opacity .35s ease,transform .35s ease}
+.intro[hidden]{display:none}
+.intro .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.intro.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.intro video{display:block;width:min(100%,calc(100vh - 150px),760px);aspect-ratio:1/1;height:auto;background:#0C1B33;border-radius:22px;outline:1px solid rgba(238,241,246,.12);outline-offset:0}
+.intro .ibar{display:flex;align-items:center;gap:10px;width:min(100%,calc(100vh - 150px),760px)}
+.intro .iprog{flex:1;height:4px;border-radius:2px;background:rgba(238,241,246,.14);overflow:hidden}
+.intro .iprog i{display:block;height:100%;width:0;background:#FF3D8B}
+.intro button{white-space:nowrap;font:600 15px/1 Inter,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(238,241,246,.3);background:transparent;color:#EEF1F6;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.intro button svg{width:18px;height:18px}
+.intro button.skip{background:#FF3D8B;border-color:#FF3D8B;color:#0C1B33}
+.intro button:focus-visible{outline:3px solid #FF3D8B;outline-offset:3px}
+@media (max-width:560px){.intro .ibar{flex-wrap:wrap}.intro .iprog{flex-basis:100%;order:-1}.intro button{flex:1;justify-content:center;padding:0 12px}}
+</style>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Video pembuka PPEWISE" hidden>
+  <video id="introv" muted playsinline preload="auto" poster="video/intro-poster.webp" src="video/ppewise-intro.mp4" aria-describedby="introd"></video>
+  <p id="introd" class="sr">Video pembuka 30 detik tanpa narasi: ringkasan isi PPEWISE, yaitu 16 situasi kerja dengan NAB, APD yang tepat, cek kesiapan APD, hierarki pengendalian, penilaian risiko, estimasi biaya APD, kalkulator K3, katalog 32 APD, pelatihan dan kuis, serta sumber peraturan dan bukti ilmiah.</p>
+  <div class="ibar">
+    <div class="iprog" aria-hidden="true"><i></i></div>
+    <button type="button" id="introSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Nyalakan suara</span></button>
+    <button type="button" class="skip" id="introSkip">Lewati</button>
+  </div>
+</div>
+<script>
+/* video pembuka: tampil saat aplikasi dibuka dari beranda, sekali per sesi */
+window.ppewiseIntro=function(force){
+  var el=document.getElementById('intro'); if(!el) return;
+  var v=document.getElementById('introv'), snd=document.getElementById('introSnd'), skip=document.getElementById('introSkip'), bar=el.querySelector('.iprog i');
+  var home=!location.hash||location.hash==='#situasi', seen=false;
+  try{seen=sessionStorage.getItem('ppewise-intro')==='1';}catch(e){}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!force&&(!home||seen||reduce||navigator.onLine===false)) return;
+  try{sessionStorage.setItem('ppewise-intro','1');}catch(e){}
+  var prev=document.activeElement, done=false;
+  el.classList.remove('out'); el.hidden=false; document.documentElement.classList.add('intro-on');
+  function close(){ if(done) return; done=true; clearTimeout(to); el.classList.add('out'); try{v.pause();}catch(e){}
+    document.removeEventListener('keydown',key);
+    setTimeout(function(){ el.hidden=true; document.documentElement.classList.remove('intro-on'); if(prev&&prev.focus&&force) prev.focus(); },360); }
+  function key(e){ if(e.key==='Escape') close(); }
+  document.addEventListener('keydown',key);
+  skip.onclick=close; v.onended=close; v.onerror=close;
+  v.ontimeupdate=function(){ if(v.duration) bar.style.width=(v.currentTime/v.duration*100)+'%'; };
+  snd.onclick=function(){ v.muted=!v.muted; snd.setAttribute('aria-pressed',String(!v.muted)); snd.querySelector('span').textContent=v.muted?'Nyalakan suara':'Matikan suara'; if(v.paused) v.play().catch(close); };
+  var to=setTimeout(function(){ if(v.currentTime<.05) close(); },6000);
+  try{ v.currentTime=0; }catch(e){}
+  var p=v.play(); if(p&&p.catch) p.catch(close);
+  setTimeout(function(){ try{skip.focus({preventScroll:true});}catch(e){} },50);
+};
+window.ppewiseIntro(false);
+</script>
 
 <style>
 .bar{position:sticky;top:0;z-index:40;background:rgba(12,27,51,.86);backdrop-filter:blur(12px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -559,6 +611,9 @@ table.t tr.on td{background:var(--lime);color:var(--on);font-weight:800}
    <h3>Pasang di ponsel</h3>
    <p id="instx">Di Chrome Android, buka menu ⋮ lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>. Di iPhone, buka di Safari, ketuk tombol Bagikan, lalu <b>Tambahkan ke Layar Utama</b>. Setelah dibuka sekali, isi aplikasi tetap bisa dibuka tanpa internet; video tutorial tetap memerlukan internet.</p>
    <p><button class="btn lime" type="button" id="instb" hidden>Pasang PPEWISE</button></p>
+   <h3>Video pembuka</h3>
+   <p>Video 30 detik yang merangkum seluruh isi aplikasi. Video ini tampil saat aplikasi dibuka dari beranda, sekali per sesi.</p>
+   <p><button class="btn ghost" type="button" onclick="window.ppewiseIntro(true)">Putar video pembuka</button></p>
   </section>
 </div>
 </section>
