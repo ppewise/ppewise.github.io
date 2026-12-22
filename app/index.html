@@ -205,6 +205,14 @@ window.ppewiseIntro(false);
 .note{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:40px;font-size:15px}
 .note::before{content:"";width:5px;border-radius:3px;background:var(--lime);box-shadow:0 0 0 1px var(--navy);flex:none}
 /* ====== PEMINDAI BAHAYA (beranda) ====== */
+.hvid{margin:0;position:relative}
+.hvid video{display:block;width:100%;aspect-ratio:1/1;height:auto;border-radius:26px;background:#0C1B33;outline:1px solid rgba(238,241,246,.14);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hvid figcaption{margin-top:10px;font-size:13.5px;color:var(--mute)}
+.hsnd{position:absolute;right:14px;top:14px;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(238,241,246,.25);background:rgba(12,27,51,.78);color:#EEF1F6;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.hsnd svg{width:17px;height:17px}.hsnd[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on)}
+@media(max-width:900px){.hvid{margin-top:22px;max-width:560px}}
+.scanwrap{margin-top:28px}.scanwrap>h2{margin:0 0 6px}.scanwrap>p{margin:0 0 14px;color:var(--mute)}
+.scanwrap .scan{max-width:760px}
 .scan{position:relative;background:linear-gradient(180deg,rgba(31,54,92,.92),rgba(22,41,74,.96));border:1px solid rgba(238,241,246,.14);border-radius:26px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);color:var(--white)}
 .scan h2{font-family:Poppins,system-ui,sans-serif;font-weight:500;font-size:14px;letter-spacing:0;color:#c9d3e2;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .scan h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--on);font:700 12px Inter,system-ui,sans-serif}
@@ -325,7 +333,11 @@ mark{background:rgba(255,61,139,.32);color:inherit;border-radius:4px;padding:0 2
         <div class="chips" id="chips" role="group" aria-label="Saring kategori bahaya"></div>
         <label class="sekf"><span>Sektor kerja</span><select id="sek"><option value="">Semua sektor</option></select></label>
       </div>
-      <div class="scan" id="scan" data-ok="false"></div>
+      <figure class="hvid">
+        <video id="hvid" src="video/ppewise-intro.mp4" poster="video/intro-poster.webp" muted loop playsinline preload="metadata" aria-label="Video 30 detik yang merangkum seluruh isi PPEWISE"></video>
+        <button type="button" class="hsnd" id="hsnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Nyalakan suara</span></button>
+        <figcaption>Isi PPEWISE dalam 30 detik</figcaption>
+      </figure>
     </div>
   </div>
   <div class="wrap">
@@ -799,6 +811,11 @@ table.bt tfoot td{font-weight:800;border-bottom:0;font-size:16px}
   <div class="ph grid-bg"><div class="wrap"><span class="eyebrow">Alat K3</span><h1>Rencanakan, hitung, <em>periksa</em></h1><p>Empat alat untuk pengawas, Ahli K3, dan pemilik usaha: nilai risiko di tempat kerja, perkirakan kebutuhan dan biaya APD, hitung hasil pengukuran, lalu cek APD sebelum dipakai.</p></div></div>
   <div class="wrap page">
     <div class="hub" id="hub"></div>
+    <section class="scanwrap" aria-labelledby="scan-h">
+      <h2 id="scan-h">Pemindai bahaya</h2>
+      <p>Pilih bahaya, lalu centang APD yang kamu pakai untuk melihat apakah perlindunganmu sudah lengkap.</p>
+      <div class="scan" id="scan" data-ok="false"></div>
+    </section>
   </div>
 </section>
 
@@ -1472,6 +1489,17 @@ IC.std='<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M
 /* tautan kembali ke website */
 {const inApp=/\/app\/(index\.html)?$/.test(location.pathname);
  document.querySelectorAll('[data-web]').forEach(a=>{ if(!inApp){a.href='https://ppewise.github.io/';a.target='_blank';a.rel='noopener';} });}
+
+/* video ringkasan di beranda: diputar setelah video pembuka selesai */
+(function(){const v=document.getElementById('hvid'),b=document.getElementById('hsnd');if(!v)return;
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(rm){v.controls=true;v.loop=false;}
+ const intro=()=>{const e=document.getElementById('intro');return e&&!e.hidden;};
+ const vis=()=>{const r=v.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&v.offsetParent!==null;};
+ const tick=()=>{if(rm)return;if(!intro()&&vis()&&!document.hidden){if(v.paused)v.play().catch(()=>{});}else if(!v.paused)v.pause();};
+ setInterval(tick,400);document.addEventListener('visibilitychange',tick);addEventListener('scroll',tick,{passive:true});addEventListener('hashchange',()=>setTimeout(tick,50));
+ b.onclick=()=>{v.muted=!v.muted;b.setAttribute('aria-pressed',String(!v.muted));b.querySelector('span').textContent=v.muted?'Nyalakan suara':'Matikan suara';if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}};
+})();
 /* ====== UTILITAS ====== */
 const $ = (s,el=document) => el.querySelector(s);
 const fmt = (n,d=1) => Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
