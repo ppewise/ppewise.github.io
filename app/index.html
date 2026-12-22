@@ -120,6 +120,14 @@ button,.btn,.chip,.tg,.back,.more,.jump button,.jump .cp,.dpick button,.qa butto
 .search input{width:100%;min-height:56px;border-radius:16px;border:2px solid transparent;background:#fff;color:var(--on);padding:0 16px 0 50px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .search input:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 5px rgba(255,61,139,.25)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:16px;padding-bottom:2px}
+.sr-row{scroll-behavior:smooth;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-padding-inline:2px;touch-action:pan-x pan-y;-webkit-mask-image:var(--cm);mask-image:var(--cm);--cm:none}
+.sr-row::-webkit-scrollbar{display:none}
+.sr-row>*{flex:none;scroll-snap-align:start}
+.sr-row.fl{--cm:linear-gradient(90deg,transparent 0,#000 44px)}
+.sr-row.fr{--cm:linear-gradient(90deg,#000 calc(100% - 44px),transparent 100%)}
+.sr-row.fl.fr{--cm:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+@media(hover:hover){.sr-row{cursor:grab}.sr-row.drag{cursor:grabbing}}
+.sr-row.drag{scroll-snap-type:none;scroll-behavior:auto;user-select:none}
 .chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.22);background:transparent;color:#e6eef4;font-weight:600;cursor:pointer;transition:all .2s}
 .chip:hover{border-color:var(--lime)}
 .chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on)}
@@ -160,8 +168,11 @@ button,.btn,.chip,.tg,.back,.more,.jump button,.jump .cp,.dpick button,.qa butto
 .hsnd{position:absolute;right:14px;top:14px;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(238,241,246,.25);background:rgba(12,27,51,.78);color:#EEF1F6;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .hsnd svg{width:17px;height:17px}.hsnd[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on)}
 @media(max-width:900px){.hvid{margin-top:22px;max-width:560px}}
-.scanwrap{margin-top:28px}.scanwrap>h2{margin:0 0 6px}.scanwrap>p{margin:0 0 14px;color:var(--mute)}
-.scanwrap .scan{max-width:760px}
+.phk3 .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.phk3 h1{font-size:clamp(38px,5.2vw,64px);line-height:1.02}
+.phk3 .phk3h{font-size:15px;color:var(--mute);margin-top:16px}
+.phk3 .scan{margin:0}
+@media(max-width:980px){.phk3 .wrap{grid-template-columns:minmax(0,1fr);gap:22px}.phk3 .scan{max-width:680px}}
 .scan{position:relative;background:linear-gradient(180deg,rgba(31,54,92,.92),rgba(22,41,74,.96));border:1px solid rgba(238,241,246,.14);border-radius:26px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);color:var(--white)}
 .scan h2{font-family:Poppins,system-ui,sans-serif;font-weight:500;font-size:14px;letter-spacing:0;color:#c9d3e2;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .scan h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--on);font:700 12px Inter,system-ui,sans-serif}
@@ -754,14 +765,9 @@ table.bt tfoot td{font-weight:800;border-bottom:0;font-size:16px}
 </style>
 
 <section id="v-alat" class="view" hidden>
-  <div class="ph grid-bg"><div class="wrap"><span class="eyebrow">Alat K3</span><h1>Rencanakan, hitung, <em>periksa</em></h1><p>Empat alat untuk pengawas, Ahli K3, dan pemilik usaha: nilai risiko di tempat kerja, perkirakan kebutuhan dan biaya APD, hitung hasil pengukuran, lalu cek APD sebelum dipakai.</p></div></div>
+  <div class="ph grid-bg phk3"><div class="wrap"><div class="phk3t"><span class="eyebrow">Alat K3</span><h1>Rencanakan, hitung, <em>periksa</em></h1><p>Empat alat untuk pengawas, Ahli K3, dan pemilik usaha: hitung hasil pengukuran, nilai risiko di tempat kerja, perkirakan kebutuhan dan biaya APD, lalu cek APD sebelum dipakai.</p><p class="phk3h">Coba pemindai bahaya di samping: pilih bahaya, lalu centang APD yang kamu pakai.</p></div><div class="scan" id="scan" data-ok="false"></div></div></div>
   <div class="wrap page">
     <div class="hub" id="hub"></div>
-    <section class="scanwrap" aria-labelledby="scan-h">
-      <h2 id="scan-h">Pemindai bahaya</h2>
-      <p>Pilih bahaya, lalu centang APD yang kamu pakai untuk melihat apakah perlindunganmu sudah lengkap.</p>
-      <div class="scan" id="scan" data-ok="false"></div>
-    </section>
   </div>
 </section>
 
@@ -878,7 +884,7 @@ footer .brand{margin-bottom:10px}
 <script>
 {
 /* ====== FOTO (data URI) ====== */
-const IMG = {"acidglove": "img/acidglove.webp", "apron": "img/apron.webp", "boots": "img/boots.webp", "chemglove": "img/chemglove.webp", "coldsuit": "img/coldsuit.webp", "coverall": "img/coverall.webp", "cutglove": "img/cutglove.webp", "earmuff": "img/earmuff.webp", "earplug": "img/earplug.webp", "faceshield": "img/faceshield.webp", "fullface": "img/fullface.webp", "gasdetector": "img/gasdetector.webp", "glasses": "img/glasses.webp", "goggles": "img/goggles.webp", "gown": "img/gown.webp", "halfmask": "img/halfmask.webp", "harness": "img/harness.webp", "harness2": "img/harness2.webp", "heatsuit": "img/heatsuit.webp", "helmet": "img/helmet.webp", "leather": "img/leather.webp", "n95": "img/n95.webp", "nitrile": "img/nitrile.webp", "papr": "img/papr.webp", "pfd": "img/pfd.webp", "rubberboots": "img/rubberboots.webp", "scba": "img/scba.webp", "surgmask": "img/surgmask.webp", "vest": "img/vest.webp", "welder": "img/welder.webp", "weldhelmet": "img/weldhelmet.webp"};
+const IMG = {"acidglove": "img/acidglove.webp", "apron": "img/apron.webp", "arcsuit": "img/arcsuit.webp", "avglove": "img/avglove.webp", "boots": "img/boots.webp", "chemglove": "img/chemglove.webp", "coldsuit": "img/coldsuit.webp", "coverall": "img/coverall.webp", "cutglove": "img/cutglove.webp", "earmuff": "img/earmuff.webp", "earplug": "img/earplug.webp", "faceshield": "img/faceshield.webp", "fullface": "img/fullface.webp", "gasdetector": "img/gasdetector.webp", "glasses": "img/glasses.webp", "goggles": "img/goggles.webp", "gown": "img/gown.webp", "halfmask": "img/halfmask.webp", "harness": "img/harness.webp", "harness2": "img/harness2.webp", "heatsuit": "img/heatsuit.webp", "helmet": "img/helmet.webp", "insglove": "img/insglove.webp", "leather": "img/leather.webp", "n95": "img/n95.webp", "nitrile": "img/nitrile.webp", "papr": "img/papr.webp", "pfd": "img/pfd.webp", "rubberboots": "img/rubberboots.webp", "scba": "img/scba.webp", "surgmask": "img/surgmask.webp", "vest": "img/vest.webp", "welder": "img/welder.webp", "weldhelmet": "img/weldhelmet.webp"};
 
 const CREDIT = {
   earplug:{f:'A pair of orange foam earplugs.jpg',a:'Sokolikmawwer0',l:'CC BY-SA 3.0'},
@@ -1377,6 +1383,10 @@ Object.assign(CREDIT,{
   coldsuit:{f:'BAScoldweatherclothing.jpg',a:'Zikking',l:'CC BY-SA 4.0'}
 });
 APD.gasdetector.img='gasdetector';APD.chemglove.img='chemglove';APD.coldsuit.img='coldsuit';
+Object.assign(CREDIT,{insglove:{f:'Electrical safety gloves.png',a:'Powerfox',l:'CC BY-SA 4.0'},
+ avglove:{f:'Antivibration gloves.jpg',a:'MartinMerinsky',l:'CC BY-SA 4.0'},
+ arcsuit:{f:'Pueblo Chemical Agent-Destruction Pilot Plant Protection Gear (5571650875).jpg',a:'PEO ACWA',l:'CC BY 2.0'}});
+APD.insglove.img='insglove';APD.avglove.img='avglove';APD.arcsuit.img='arcsuit';
 APD.helmet.sni='SNI ISO 3873:2012 (helm keselamatan industri).';
 APD.boots.sni='SNI 8877:2023 (sepatu pengaman), diberlakukan wajib melalui Permenperin No. 28 Tahun 2024.';
 APD.chemglove.sni='SNI ISO 374-2:2019 (sarung tangan pelindung terhadap bahan kimia berbahaya dan mikroorganisme, bagian 2: ketahanan terhadap penetrasi).';
@@ -1446,6 +1456,21 @@ IC.std='<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M
  setInterval(tick,400);document.addEventListener('visibilitychange',tick);addEventListener('scroll',tick,{passive:true});addEventListener('hashchange',()=>setTimeout(tick,50));
  b.onclick=()=>{v.muted=!v.muted;b.setAttribute('aria-pressed',String(!v.muted));b.querySelector('span').textContent=v.muted?'Nyalakan suara':'Matikan suara';if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}};
 })();
+/* deretan chip yang bisa digeser: halus dengan sentuhan, seret mouse, dan roda gulir */
+function smoothRow(el){ if(!el||el._sr) return; el._sr=1; el.classList.add('sr-row');
+  const fade=()=>{const m=el.scrollWidth-el.clientWidth;el.classList.toggle('fl',el.scrollLeft>2);el.classList.toggle('fr',el.scrollLeft<m-2);};
+  el.addEventListener('scroll',()=>requestAnimationFrame(fade),{passive:true}); addEventListener('resize',fade); new MutationObserver(()=>requestAnimationFrame(fade)).observe(el,{childList:true,subtree:true}); fade(); setTimeout(fade,300); if(document.fonts)document.fonts.ready.then(fade); if(window.ResizeObserver)new ResizeObserver(fade).observe(el);
+  let down=null,moved=false,vx=0,lx=0,lt=0,raf=0;
+  el.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; cancelAnimationFrame(raf); down={x:e.clientX,s:el.scrollLeft}; moved=false; vx=0; lx=e.clientX; lt=performance.now(); });
+  addEventListener('pointermove',e=>{ if(!down) return; const dx=e.clientX-down.x; if(!moved&&Math.abs(dx)>5){moved=true;el.classList.add('drag');}
+    if(moved){ el.scrollLeft=down.s-dx; const now=performance.now(),dt=Math.max(1,now-lt); vx=.8*vx+.2*((lx-e.clientX)/dt); lx=e.clientX; lt=now; } });
+  addEventListener('pointerup',()=>{ if(!down) return; down=null; if(!moved) return;
+    let v=vx*16; const step=()=>{ el.scrollLeft+=v; v*=.92; if(Math.abs(v)>.4) raf=requestAnimationFrame(step); else el.classList.remove('drag'); }; raf=requestAnimationFrame(step); });
+  el.addEventListener('click',e=>{ if(moved){e.preventDefault();e.stopPropagation();moved=false;return;} const b=e.target.closest('button,a'); if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); },true);
+  el.addEventListener('wheel',e=>{ const m=el.scrollWidth-el.clientWidth; if(m<=0||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    const to=el.scrollLeft+e.deltaY; if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=m)) return; e.preventDefault(); el.scrollBy({left:e.deltaY*1.2,behavior:'smooth'}); },{passive:false});
+}
+const rows=()=>document.querySelectorAll('.chips,.jump,.filters').forEach(smoothRow);rows();addEventListener('hashchange',()=>setTimeout(rows,80));addEventListener('load',rows);
 /* ====== UTILITAS ====== */
 const $ = (s,el=document) => el.querySelector(s);
 const fmt = (n,d=1) => Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
@@ -2026,7 +2051,7 @@ function drawMods(){
   const passed=TR.filter(m=>(TS.m[m.id]||{}).best>=.8).length;
   $('#tr-prog').textContent=`${passed} dari ${TR.length} modul lulus`;
   $('#tr-mods').innerHTML=TR.map((m,i)=>{const r=TS.m[m.id],b=r?r.best:0;return `<article class="md${b>=.8?' pass':''}"><div class="hd">${ring(b,r?Math.round(b*100)+'%':(i+1))}<div><h3>${m.t}</h3><div class="st">${!r?`${m.q.length} soal · ±5 menit`:b>=.8?'Lulus · nilai terbaik '+Math.round(b*100)+'%':'Nilai terbaik '+Math.round(b*100)+'% · belum lulus'}</div></div></div><p>${m.pts[0]}</p><button class="btn${r?'':' lime'} sm" type="button" data-mod="${m.id}">${!r?'Mulai modul':b>=.8?'Ulangi':'Coba lagi'}</button></article>`;}).join('');
-  const f=TS.f;$('#tr-final').innerHTML=`<div><span class="tag">Evaluasi akhir</span><h2 style="margin-top:8px">15 soal acak dari semua modul</h2><p>Lulus bila benar minimal 80% (12 soal). ${f?`Nilai terbaikmu ${Math.round(f.best*100)}%${f.best>=.8?' — lulus.':'.'}`:'Disarankan setelah menyelesaikan kelima modul.'}</p></div><button class="btn lime" type="button" id="tr-fbtn">${f&&f.best>=.8?'Lihat bukti penyelesaian':'Mulai evaluasi'}</button>`;
+  const f=TS.f;$('#tr-final').innerHTML=`<div><span class="tag">Evaluasi akhir</span><h2 style="margin-top:8px">25 soal acak dari semua modul</h2><p>Lulus bila benar minimal 80% (20 soal). ${f?`Nilai terbaikmu ${Math.round(f.best*100)}%${f.best>=.8?' — lulus.':'.'}`:'Disarankan setelah menyelesaikan kelima modul.'}</p></div><button class="btn lime" type="button" id="tr-fbtn">${f&&f.best>=.8?'Lihat bukti penyelesaian':'Mulai evaluasi'}</button>`;
   drawHub();
 }
 let QZ=null;
@@ -2034,7 +2059,7 @@ function openLesson(id){const m=TR.find(x=>x.id===id),st=$('#tr-stage');
   st.innerHTML=`<div class="lesson"><span class="tag">Modul ${TR.indexOf(m)+1}</span><h2>${m.t}</h2><ol>${m.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ol><div class="lk">${m.sit.map(s=>`<a href="#s-${s}">Buka situasi: ${S.find(x=>x.id===s).t}</a>`).join('')}</div><div class="qnav" style="justify-content:flex-start;margin-top:18px"><button class="btn lime" type="button" data-start="${m.id}">Mulai kuis (${m.q.length} soal)</button><button class="btn ghost" type="button" data-close>Tutup</button></div></div>`;
   st.scrollIntoView({behavior:'smooth',block:'start'});}
 function startQuiz(id){let qs;
-  if(id==='final'){qs=shuffle(TR.flatMap(m=>m.q.map(q=>({q,m:m.t})))).slice(0,15);}else{const m=TR.find(x=>x.id===id);qs=m.q.map(q=>({q,m:m.t}));}
+  if(id==='final'){qs=shuffle(TR.flatMap(m=>m.q.map(q=>({q,m:m.t})))).slice(0,25);}else{const m=TR.find(x=>x.id===id);qs=m.q.map(q=>({q,m:m.t}));}
   QZ={id,qs:qs.map(o=>{const opts=shuffle(o.q[1].map((t,i)=>({t,ok:i===0})));return {t:o.q[0],e:o.q[2],m:o.m,opts};}),i:0,score:0,ans:null};drawQ();$('#tr-stage').scrollIntoView({behavior:'smooth',block:'start'});}
 function drawQ(){const st=$('#tr-stage'),q=QZ.qs[QZ.i],n=QZ.qs.length,title=QZ.id==='final'?'Evaluasi akhir':TR.find(x=>x.id===QZ.id).t;
   st.innerHTML=`<div class="lesson quiz"><div class="qh"><span>${title}</span><span>Soal ${QZ.i+1} dari ${n} · benar ${QZ.score}</span></div><div class="qbar"><i style="width:${QZ.i/n*100}%"></i></div><h3>${q.t}</h3><div class="opts" role="group" aria-label="Pilihan jawaban">${q.opts.map((o,j)=>`<button class="opt" type="button" data-o="${j}"><span class="l">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div><div id="qfb" aria-live="polite"></div></div>`;
@@ -2080,9 +2105,9 @@ const CHAP=[[0.0, "Pembuka"], [2.7, "Cari situasi kerja"], [9.2, "Lihat NAB dan 
 function drawHub(){const h=$('#hub');if(!h)return;
   const it=biItems().filter(x=>x.on),tot=it.reduce((t,x)=>t+x.sub,0),ck=store.get('ppewise-cek-v1',{}),cdone=CHECK.filter(c=>c.i.every((_,i)=>ck[c.id+'-'+i])).length;
   const card=(href,ic,tag,t,p,meta)=>`<a class="hc" href="${href}">${ico(ic)}${tag?`<span class="tag">${tag}</span>`:''}<h2>${t}</h2><p>${p}</p><div class="meta"><span>${meta}</span><span>Buka ${SVGI.arrow}</span></div></a>`;
-  h.innerHTML=card('#risiko','risk','Matriks 5 × 5','Penilaian risiko','Catat bahaya, nilai kemungkinan dan keparahan, lalu lihat sebarannya sebelum dan sesudah pengendalian.',RK.length?`${RK.length} bahaya tercatat`:'Belum ada bahaya')+
+  h.innerHTML=card('#kalkulator','calc','','Kalkulator K3','Dosis bising, ISBB, kebutuhan respirator, shade filter las, dan kelas sarung tangan isolasi.','5 kalkulator')+
+   card('#risiko','risk','Matriks 5 × 5','Penilaian risiko','Catat bahaya, nilai kemungkinan dan keparahan, lalu lihat sebarannya sebelum dan sesudah pengendalian.',RK.length?`${RK.length} bahaya tercatat`:'Belum ada bahaya')+
    card('#biaya','cost','Jumlah & biaya','Estimasi biaya APD','Hitung jumlah APD per periode kerja, termasuk penggantian dan cadangan, beserta perkiraan biayanya.',tot?`Perkiraan ${rp(tot)}`:'Belum dihitung')+
-   card('#kalkulator','calc','','Kalkulator K3','Dosis bising, ISBB, kebutuhan respirator, shade filter las, dan kelas sarung tangan isolasi.','5 kalkulator')+
    card('#cek','check','','Cek sebelum pakai','Daftar periksa helm, harness, respirator, pelindung telinga, sarung tangan isolasi, dan sepatu.',`${cdone} dari ${CHECK.length} siap dipakai`);
 }
 initRisk();initBiaya();initBelajar();drawHub();
