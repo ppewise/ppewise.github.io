@@ -1020,6 +1020,12 @@ html:has(.sheet.on){overflow:hidden;scrollbar-gutter:stable}
 .wisi .hd{transform-box:fill-box;transform-origin:50% 100%}
 @media(max-width:760px){.wisi>button{width:104px;height:104px}.wisi{gap:14px}}
 
+/* layar 761-1180 px: header tetap satu baris */
+@media(min-width:761px) and (max-width:1180px){
+  .tabs a{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:14px}
+  .brand small,.brand .tag,.brand .tl{white-space:nowrap}
+}
+
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
