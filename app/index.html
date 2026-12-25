@@ -119,7 +119,7 @@ button,.btn,.chip,.tg,.back,.more,.jump button,.jump .cp,.dpick button,.qa butto
 <main id="main">
 
 <style>
-.view.enter{animation:up .35s ease both}
+.view.enter{animation:up .35s ease backwards}
 .hero{color:#fff;padding:44px 0 56px;position:relative;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -1016,6 +1016,7 @@ h1,h2,h3,.hero h1,.ph h1{letter-spacing:-.012em}
 .sc:hover{box-shadow:var(--shadow)!important}
 .sheet .box{overscroll-behavior:contain}
 html:has(.sheet.on){overflow:hidden;scrollbar-gutter:stable}
+.sheet .x{float:none;display:block;margin:10px 10px -54px auto;border:1px solid rgba(238,241,246,.2)}
 
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1950,7 +1951,8 @@ wDosis($('#t-dosis'));
 (()=>{const el=$('#t-glove');el.innerHTML=toolHead('elec','Sarung tangan isolasi listrik','')+'<div id="kg"></div>';wGlove($('#kg',el),'kg');})();
 
 /* ====== KATALOG ====== */
-let kCat='semua';const kf=$('#kfilters'),kg=$('#kgrid'),sheet=$('#sheet'),sbox=$('#sheetbox');let lastFocus=null;
+let kCat='semua';const kf=$('#kfilters'),kg=$('#kgrid'),sheet=$('#sheet'),sbox=$('#sheetbox');let lastFocus=null;document.body.appendChild(sheet);   /* di luar .view agar selalu menempel pada layar */
+
 const kcats=['semua',...Object.keys(CAT).filter(c=>Object.values(APD).some(a=>a.c===c))];
 kf.innerHTML=kcats.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c==='semua'}">${c==='semua'?'Semua':CAT[c]}</button>`).join('');
 const drawK=()=>{kg.innerHTML=Object.keys(APD).filter(k=>kCat==='semua'||APD[k].c===kCat).map((k,i)=>{const a=APD[k];return `<button class="kc" type="button" data-k="${k}" style="--i:${i}"><span class="im">${a.img?`<img src="${IMG[a.img]||''}" alt="" decoding="async">`:SVG[a.svg]}</span><span class="kb"><b>${a.n}</b><small>${CAT[a.c]}</small></span></button>`;}).join('');};
