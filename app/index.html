@@ -1014,6 +1014,7 @@ h1,h2,h3,.hero h1,.ph h1{letter-spacing:-.012em}
 .dorm *,.dorm *::before,.dorm *::after{animation-play-state:paused!important}
 .bar{background:#0C1B33}.totop{background:#16294A}.rdy{background:#16294A}
 .sc:hover{box-shadow:var(--shadow)!important}
+.sheet .box{overscroll-behavior:contain}
 
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1953,8 +1954,8 @@ const kcats=['semua',...Object.keys(CAT).filter(c=>Object.values(APD).some(a=>a.
 kf.innerHTML=kcats.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c==='semua'}">${c==='semua'?'Semua':CAT[c]}</button>`).join('');
 const drawK=()=>{kg.innerHTML=Object.keys(APD).filter(k=>kCat==='semua'||APD[k].c===kCat).map((k,i)=>{const a=APD[k];return `<button class="kc" type="button" data-k="${k}" style="--i:${i}"><span class="im">${a.img?`<img src="${IMG[a.img]||''}" alt="" decoding="async">`:SVG[a.svg]}</span><span class="kb"><b>${a.n}</b><small>${CAT[a.c]}</small></span></button>`;}).join('');};
 kf.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;kCat=b.dataset.c;kf.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));drawK();});
-const closeSheet=()=>{sheet.classList.remove('on');if(lastFocus)lastFocus.focus();};
-kg.addEventListener('click',e=>{const b=e.target.closest('.kc');if(!b)return;lastFocus=b;sbox.innerHTML=`<button class="x" type="button" aria-label="Tutup">×</button>${apdCard(b.dataset.k)}`;sheet.classList.add('on');const t=sbox.querySelector('.tg');if(t)t.click();sbox.querySelector('.x').focus();});
+const closeSheet=()=>{sheet.classList.remove('on');if(lastFocus)lastFocus.focus({preventScroll:true});};
+kg.addEventListener('click',e=>{const b=e.target.closest('.kc');if(!b)return;lastFocus=b;sbox.innerHTML=`<button class="x" type="button" aria-label="Tutup">×</button>${apdCard(b.dataset.k)}`;sheet.classList.add('on');const t=sbox.querySelector('.tg');if(t)t.click();sbox.querySelector('.x').focus({preventScroll:true});sbox.scrollTop=0;});
 sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('.x'))closeSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet();});
 drawK();
