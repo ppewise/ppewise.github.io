@@ -223,7 +223,7 @@ button,.btn,.chip,.tg,.back,.more,.jump button,.jump .cp,.dpick button,.qa butto
 @keyframes flick{0%,100%{opacity:1}12%{opacity:.15}20%{opacity:1}55%{opacity:.4}62%{opacity:1}}
 .xfx.on .glow{animation:glw 1.1s ease-in-out infinite alternate}
 @keyframes glw{from{opacity:.35}to{opacity:.95}}
-.xo{min-width:0}
+.xo{min-width:0;display:flex;flex-direction:column}.xo .xgo{margin-top:auto;align-self:flex-start}
 .xo .k{font-size:13.5px;color:#aeb9cb;line-height:1.3}
 .xo .v{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:clamp(28px,3.2vw,38px);letter-spacing:-.03em;line-height:1.05;margin:2px 0 1px;color:#fff;word-break:break-word}
 .xo .v small{font-size:.42em;font-weight:600;color:var(--lime);margin-left:5px;letter-spacing:0}
@@ -1838,15 +1838,21 @@ function status(silent){
 function burst(){if(RM)return;const b=wk.querySelector('.xburst');const C=['#3ddc97','#FF3D8B','#FFC83D','#EEF1F6'];b.innerHTML=Array.from({length:16},(_,i)=>{const a=i/16*6.283,r=70+(i%3)*22;return `<i style="background:${C[i%4]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></i>`;}).join('');setTimeout(()=>b.innerHTML='',900);try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}}
 function paint(){Object.values(LAYER).forEach(k=>{const el=L(k);if(el)el.classList.toggle('on',!!Object.keys(sel).find(id=>sel[id]&&LAYER[id]===k));});
   out.querySelectorAll('.xal button').forEach(b=>b.setAttribute('aria-pressed',!!sel[b.dataset.a]));}
+/* tinggi kotak dikunci ke contoh terpanjang, supaya isi halaman di bawahnya tidak naik turun saat contoh berganti */
+const isi=c=>{const n=c.nab,r=c.apd.filter(a=>a[1]==='wajib'||a[1]==='pilih');return `<div class="k">${n.l}</div><div class="v">${n.v}<small>${n.u}</small></div><div class="d">${n.d}</div>
+  <h2><b>2</b>Pilih APD-nya</h2><ul class="xal">${r.map((a,i)=>`<li><button type="button" data-a="${a[0]}" aria-pressed="false" style="--i:${i}"><span class="xk">${CHK}</span><span>${short(APD[a[0]].n)}<em class="${a[1]==='wajib'?'w':''}">${a[1]==='wajib'?'Wajib':'Pilih salah satu'}</em></span></button></li>`).join('')}</ul>
+  <div class="xst" role="status"></div><a class="xgo" href="#s-${c.id}">Panduan lengkap ${SVGI.arrow}</a>`;};
+let lebar=0;
+function kunci(paksa){const w=out.clientWidth;if(!w||(w===lebar&&!paksa))return;lebar=w;
+  const u=document.createElement('div');u.className='xo';u.setAttribute('aria-hidden','true');u.inert=true;u.style.cssText=`position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:${w}px`;box.appendChild(u);let m=0;
+  HZ.forEach(([id])=>{const c=S.find(x=>x.id===id);u.innerHTML=isi(c);const k=c.apd.filter(a=>a[1]==='wajib').map(a=>short(APD[a[0]].n));u.querySelector('.xst').textContent=k.length?'Belum aman, kurang: '+k.join(', ').toLowerCase()+'.':'Belum aman: pilih salah satu pelindung telinga.';m=Math.max(m,u.offsetHeight);});
+  u.remove();out.style.minHeight=Math.ceil(m)+'px';}
 function pick(id,fromUser){
   if(cur&&cur.id===id&&!fromUser)return;
   cur=S.find(x=>x.id===id);clearT();sel={};
   hz.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===id);b.classList.remove('run');});
   wk.querySelectorAll('.xfx').forEach(f=>f.classList.toggle('on',f.dataset.h===id));
-  const n=cur.nab,r=req();
-  out.innerHTML=`<div class="k">${n.l}</div><div class="v">${n.v}<small>${n.u}</small></div><div class="d">${n.d}</div>
-  <h2><b>2</b>Pilih APD-nya</h2><ul class="xal">${r.map((a,i)=>`<li><button type="button" data-a="${a[0]}" aria-pressed="false" style="--i:${i}"><span class="xk">${CHK}</span><span>${short(APD[a[0]].n)}<em class="${a[1]==='wajib'?'w':''}">${a[1]==='wajib'?'Wajib':'Pilih salah satu'}</em></span></button></li>`).join('')}</ul>
-  <div class="xst" role="status"></div><a class="xgo" href="#s-${cur.id}">Panduan lengkap ${SVGI.arrow}</a>`;
+  const r=req();out.innerHTML=isi(cur);
   box.dataset.ok='false';paint();status(true);
   let firstP=false;
   r.forEach((a,i)=>{if(a[1]==='pilih'){if(firstP)return;firstP=true;}
@@ -1865,10 +1871,11 @@ out.addEventListener('pointerover',e=>{const b=e.target.closest('.xal button');i
 out.addEventListener('pointerout',e=>{const b=e.target.closest('.xal button');if(!b)return;const el=L(LAYER[b.dataset.a]);if(el)el.classList.remove('hl');});
 out.addEventListener('focusin',e=>{const b=e.target.closest('.xal button');if(b){const el=L(LAYER[b.dataset.a]);if(el)el.classList.add('hl');}});
 out.addEventListener('focusout',e=>{const b=e.target.closest('.xal button');if(b){const el=L(LAYER[b.dataset.a]);if(el)el.classList.remove('hl');}});
-hz.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return;const bs=[...xhz.querySelectorAll('button')];let i=bs.indexOf(document.activeElement);if(i<0)return;i=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[i].focus();bs[i].click();e.preventDefault();});
+hz.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return;const bs=[...hz.querySelectorAll('button')];let i=bs.indexOf(document.activeElement);if(i<0)return;i=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[i].focus();bs[i].click();e.preventDefault();});
 let vis=true;
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;},{threshold:.3}).observe(box);
 pick(HZ[0][0]);schedule();
+kunci();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(()=>kunci())).observe(box);if(document.fonts)document.fonts.ready.then(()=>kunci(true));
 })();
 const norm=s=>s.toLowerCase();
 const hl=(str,t)=>t?str.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`):str;
